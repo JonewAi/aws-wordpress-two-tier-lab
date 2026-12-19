@@ -2,22 +2,22 @@
 
 I built a two-tier WordPress site on AWS from scratch for my **Linux** course. The web tier and the database tier run on separate Amazon Linux 2023 servers in their own subnets of a custom VPC. Each server has its own security group, and the database accepts connections only from the web server.
 
-![WordPress dashboard running on web01](screenshots/06-wordpress-dashboard.png)
+![WordPress dashboard running on web01](06-wordpress-dashboard.png)
 
 ## Contents
 
 | Path | What it is |
 | --- | --- |
-| [`docs/build-guide.md`](docs/build-guide.md) | Step-by-step build guide: networking, instances, OS setup, MariaDB, Apache/PHP, WordPress, verification checklist |
-| [`docs/research-paper.pdf`](docs/research-paper.pdf) | Research paper comparing each technology in the stack with its alternatives |
-| [`docs/architecture.png`](docs/architecture.png) | Architecture diagram |
-| [`docs/figures/`](docs/figures) | Charts used in the paper |
-| [`config/wp-config-db-section.php`](config/wp-config-db-section.php) | The database part of `wp-config.php`, with placeholders |
-| [`screenshots/`](screenshots) | Screenshots from the build |
+| [`build-guide.md`](build-guide.md) | Step-by-step build guide: networking, instances, OS setup, MariaDB, Apache/PHP, WordPress, verification checklist |
+| [`research-paper.pdf`](research-paper.pdf) | Research paper comparing each technology in the stack with its alternatives |
+| [`architecture.png`](architecture.png) | Architecture diagram |
+| `fig-*.png` | Charts used in the paper |
+| [`wp-config-db-section.php`](wp-config-db-section.php) | The database part of `wp-config.php`, with placeholders |
+| `01-*.png` to `10-*.png` | Screenshots from the build |
 
 ## Architecture
 
-![Architecture: only the web server can reach the database](docs/architecture.png)
+![Architecture: only the web server can reach the database](architecture.png)
 
 | Component | Setting |
 | --- | --- |
@@ -55,7 +55,7 @@ I built a two-tier WordPress site on AWS from scratch for my **Linux** course. T
 
 ## Setup overview
 
-The full commands are in the [build guide](docs/build-guide.md). In short:
+The full commands are in the [build guide](build-guide.md). In short:
 
 1. **Network.** Create the VPC (10.0.0.0/16), two subnets, an internet gateway and a public route table, then associate both subnets with it.
 2. **Security groups.** Create `web-sg` (SSH 22 anywhere, HTTP 80 from one /32) and `db-sg` (SSH 22 anywhere, 3306 from `web-sg`).
@@ -69,28 +69,35 @@ The full commands are in the [build guide](docs/build-guide.md). In short:
 ## Screenshots
 
 ### The VPC
-![The wp-vpv VPC in the AWS console](screenshots/01-vpc-wp-vpv.png)
+![The wp-vpv VPC in the AWS console](01-vpc-wp-vpv.png)
+
 *The custom VPC `wp-vpv` next to the default VPC, right after the subnets were associated with `wp-public-rt`.*
 
-![Associating web-subnet with the route table](screenshots/02-web-subnet-route-table.png)
+![Associating web-subnet with the route table](02-web-subnet-route-table.png)
+
 *Associating `web-subnet` (10.0.1.0/24) with the route table.*
 
 ### Installing WordPress on web01
-![Downloading and extracting WordPress](screenshots/03-wordpress-download.png)
+![Downloading and extracting WordPress](03-wordpress-download.png)
+
 *Downloading the latest WordPress and extracting it into the Apache web root.*
 
-![Locking down wp-config.php](screenshots/04-wp-config-permissions.png)
+![Locking down wp-config.php](04-wp-config-permissions.png)
+
 *Checking `wp-config.php` for syntax errors, then setting ownership and permissions so only root can write it and only the `apache` group can read it.*
 
 ### Proving the database is locked down
-![wpuser connects, root is refused](screenshots/05-db-access-test.png)
+![wpuser connects, root is refused](05-db-access-test.png)
+
 *From web01, `wpuser` connects to db01, while `root` is refused with "Access denied". Only the WordPress account can reach the database, and only from the web server.*
 
 ### The finished site
-![WordPress admin dashboard](screenshots/06-wordpress-dashboard.png)
+![WordPress admin dashboard](06-wordpress-dashboard.png)
+
 *The WordPress 7.1.5 admin dashboard.*
 
-![The live WordPress site](screenshots/07-live-site.png)
+![The live WordPress site](07-live-site.png)
+
 *The public site, served by web01 with its content stored on db01.*
 
 ## Troubleshooting
@@ -106,13 +113,16 @@ Most of the problems were configuration details, not software faults.
 <details>
 <summary>Screenshots of each problem</summary>
 
-![HTTP timeout](screenshots/08-troubleshoot-http-timeout.png)
+![HTTP timeout](08-troubleshoot-http-timeout.png)
+
 *The site timing out before the HTTP rule was added.*
 
-![Database connection error](screenshots/09-troubleshoot-db-error.png)
+![Database connection error](09-troubleshoot-db-error.png)
+
 *WordPress could not log in to the database until `wp-config.php` was fixed.*
 
-![Fixing key permissions with icacls](screenshots/10-troubleshoot-key-permissions.png)
+![Fixing key permissions with icacls](10-troubleshoot-key-permissions.png)
+
 *Locking down the key file with `icacls` in PowerShell.*
 
 </details>
